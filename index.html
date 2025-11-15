@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>blue cart Shopping</title>
+    
+    <!-- Google Fonts: Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome (MOST IMPORTANT FOR ICONS) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <style>
+        :root {
+            --primary-color: #551A8B; /* Deep Purple for S-Icon/Highlight */
+            --secondary-color: #551A8B;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --light-color: #f8f9fa;
+            --dark-color: #212529; 
+            --background-color: #ffffff;
+            --text-color: #212529;
+            --font-family: 'Poppins', sans-serif;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            --border-radius: 8px;
+            --main-banner-color: #3498db; /* FIX: Banner color changed to Blue */
+            --purple-banner: #5C00D2; /* Secondary banner color */
+            --icon-box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: var(--font-family); 
+            background-color: var(--background-color); 
+            color: var(--text-color); 
+            padding-top: 0; 
+            padding-bottom: 60px; /* Space for fixed bottom nav */
+        }
+        .page { display: none; }
+        .page.active { display: block; }
+        
+        /* Modals and general buttons styles retained for functionality */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5); align-items: center; justify-content: center; }
+        .modal.active { display: flex; }
+        .modal-content { background-color: #fff; padding: 20px; border-radius: var(--border-radius); box-shadow: var(--box-shadow); width: 90%; max-width: 500px; position: relative; max-height: 90vh; overflow-y: auto; }
+        /* NEW: Story Modal Specific Style */
+        #store-story-modal .modal-content {
+             padding: 0; 
+             background-color: transparent; 
+             box-shadow: none;
+             width: 95%; 
+             max-width: 400px;
+        }
+        .story-content {
+            background-color: #000; 
+            color: white; 
+            min-height: 60vh;
+            border-radius: var(--border-radius);
+            position: relative;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            background-size: cover;
+            background-position: center;
+            /* Ensure the background is dark enough to see the text */
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+        }
+        .close-btn { position: absolute; top: 10px; right: 15px; font-size: 24px; font-weight: bold; cursor: pointer; color: white; z-index: 1010; }
+        .close-btn.story-close-btn { color: white; right: 10px; top: 10px; }
+        /* END Story Modal Specific Style */
+        
+        button, .btn { padding: 10px 15px; border: none; background-color: var(--primary-color); color: white; border-radius: 5px; cursor: pointer; font-family: var(--font-family); font-size: 1rem; transition: background-color 0.3s; }
+        .btn-danger { background-color: var(--danger-color); }
+        .btn-secondary { background-color: var(--secondary-color); }
+        .btn-whatsapp { background-color: #25D366; }
+        input[type="text"], input[type="email"], input[type="password"], textarea, select, input[type="tel"], input[type="number"] { width: 100%; padding: 10px; margin: 8px 0; display: inline-block; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-family: var(--font-family); }
+
+        /* --- START: CUSTOM STYLES --- */
+        
+        /* FIX: S SHOPPING BACKGROUND WHITE (AS REQUESTED) */
+        .top-nav-bar {
+            background-color: white; /* Changed from potentially black to white */
+            color: var(--text-color); 
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .header { 
+            position: sticky; 
+            top: 0;
+            height: auto;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); 
+            padding: 0; 
+            background-color: white;
+            z-index: 99;
+        }
+
+        .search-container {
+            display: flex;
+            align-items: center;
+            background-color: #fff;
+            border: 1px solid #ccc;
+            border-radius: 25px;
+            padding: 8px 15px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+            margin: 0 15px 5px 15px; 
+        }
+        .s-icon-wrapper {
+            background-color: var(--primary-color);
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-right: 10px;
+        }
+        
+        /* FIX: MAIN BANNER CONTAINER FOR HORIZONTAL SCROLL AND AUTOSCROLL */
+        .main-banner-container { 
+            padding: 0 0 10px 0; 
+            display: flex;
+            overflow-x: scroll; 
+            scroll-behavior: smooth; 
+            gap: 10px;
+            -webkit-overflow-scrolling: touch; 
+            scroll-snap-type: x mandatory; 
+            padding-left: 15px; 
+        }
+        .main-banner-container::after {
+            content: '';
+            padding-right: 15px; 
+            flex-shrink: 0;
+        }
+        .main-banner {
+            height: 180px; 
+            background-color: var(--main-banner-color); /* FIX: Uses new Blue color */
+            border-radius: var(--border-radius);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            color: white; 
+            box-shadow: var(--box-shadow);
+            flex-shrink: 0; 
+            width: calc(100vw - 30px); 
+            scroll-snap-align: start; 
+        }
+        .banner-text { position: absolute; left: 20px; top: 20px; z-index: 20; color: white; } 
+        .banner-text h2 { font-size: 1.5rem; font-weight: 500; line-height: 1.2; color: white; } 
+        .banner-text h1 { font-size: 2.5rem; font-weight: 700; color: white; margin-top: -5px; } 
+        .banner-text .shop-btn { background-color: white; color: var(--text-color); padding: 8px 15px; border-radius: 20px; display: inline-flex; align-items: center; margin-top: 10px; font-size: 0.9rem; font-weight: 600; } 
+        .banner-products img { position: absolute; height: 140px; bottom: 0; z-index: 10; }
+        .harpic { right: 110px; }
+        .lizol { right: 10px; }
+        .slider-dots { position: static; margin: 0 auto 10px auto; display: flex; gap: 5px; justify-content: center; } 
+        .dot { width: 8px; height: 8px; background-color: rgba(0,0,0,0.3); border-radius: 50%; }
+        .dot.active { background-color: rgba(0,0,0,0.8); }
+
+        /* Secondary Banner (5% off) */
+        .secondary-banner {
+            background-color: var(--purple-banner);
+            color: white;
+            padding: 15px;
+            margin: 0 15px 10px 15px;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: 500;
+            font-size: 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        .secondary-banner strong { font-size: 2rem; font-weight: 700; }
+
+        /* Category Grid (Retained for display) */
+        .category-grid-container { padding: 0 15px; margin-top: 5px; }
+        .category-row { display: flex; overflow-x: auto; gap: 5px; padding-bottom: 10px; }
+        .category-item { width: 90px; flex-shrink: 0; text-align: center; cursor: pointer; }
+        .category-box { background-color: #fff; border: 1px solid #eee; border-radius: var(--border-radius); padding: 10px; box-shadow: var(--icon-box-shadow); margin-bottom: 5px; height: 90px; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; }
+        .category-box img { width: 100%; max-height: 70px; object-fit: contain; border-radius: 5px; }
+        .category-box i { font-size: 2.5rem; color: var(--primary-color); }
+        .category-item p { font-size: 0.7rem; font-weight: 500; color: var(--text-color); margin-top: 5px; }
+        .category-box .live-pill { position: absolute; bottom: -5px; right: 5px; background-color: #ff0000; color: white; padding: 2px 5px; border-radius: 10px; font-size: 0.6rem; font-weight: 700; }
+
+        /* Recently Viewed Stores -> Store Stories */
+        .recently-viewed-header { font-size: 1.2rem; font-weight: 600; margin: 20px 15px 10px 15px; }
+        .recently-viewed-scroll { display: flex; overflow-x: auto; gap: 10px; padding: 0 15px 15px 15px; }
+        .store-card { width: 120px; flex-shrink: 0; border: 1px solid #eee; border-radius: var(--border-radius); text-align: center; overflow: hidden; box-shadow: var(--box-shadow); background-color: white; cursor: pointer; }
+        .store-card img { width: 100%; height: 120px; object-fit: cover; border-bottom: 1px solid #eee; }
+        .store-card p { padding: 8px 5px; font-size: 0.8rem; font-weight: 500; }
+
+        /* Product Grid */
+        .product-grid { 
+            display: grid; 
+            grid-template-columns: repeat(2, 1fr); 
+            gap: 15px; 
+            padding: 15px;
+        }
+        .product-card { 
+            border: 1px solid #eee; 
+            border-radius: var(--border-radius); 
+            overflow: hidden; 
+            text-align: left; 
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); 
+            cursor: pointer; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between; 
+            background-color: white;
+        }
+        .product-card img { width: 100%; height: 180px; object-fit: cover; } 
+        .product-info { padding: 10px; }
+        .product-info h3 { font-size: 0.9rem; margin-bottom: 5px; height: 36px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+        .product-info .price { color: var(--dark-color); font-weight: bold; font-size: 1.2rem; margin-bottom: 8px; }
+        .rating-pill { display: inline-flex; align-items: center; background-color: var(--success-color); color: white; padding: 2px 8px; border-radius: 15px; font-weight: 600; font-size: 0.8rem; margin-bottom: 5px; }
+        .sold-info { display: flex; align-items: center; color: var(--secondary-color); font-size: 0.8rem; }
+        .free-delivery { color: var(--success-color); font-weight: 600; font-size: 0.75rem; margin-top: 5px; }
+
+        /* Product Detail Modal Specific Styles */
+        .product-detail-layout { display: flex; flex-direction: column; }
+        .product-detail-layout img { width: 100%; height: auto; max-height: 300px; object-fit: contain; border-radius: var(--border-radius); margin-bottom: 15px; }
+        .product-detail-layout h3 { font-size: 1.2rem; font-weight: 600; margin-bottom: 10px; }
+        .product-detail-layout .main-price { font-size: 1.8rem; font-weight: 700; color: var(--dark-color); }
+        .product-detail-layout select { margin-top: 10px; margin-bottom: 5px; }
+        
+        /* Bottom Nav Fixes - Set to Fixed (The actual navigation bar styles) */
+        .bottom-nav {
+            height: 60px;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #fff;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 -2px 5px rgba(0,0,0,0.1);
+            z-index: 999;
+        }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: var(--secondary-color); text-decoration: none; position: relative; width: 20%; }
+        .nav-item.active { color: var(--primary-color); }
+        .nav-item i { font-size: 1.3rem; }
+        .nav-item span { font-size: 0.65rem; }
+        .badge { position: absolute; top: 0px; right: 10px; background-color: var(--danger-color); color: white; border-radius: 50%; padding: 2px 6px; font-size: 0.7rem; display: none; }
+        .badge.active { display: block; }
+
+        /* NEW: Floating Download Button Style (APK) */
+        .download-fab {
+            position: fixed;
+            bottom: 80px; /* Above the bottom nav (60px height) + padding */
+            right: 15px;
+            background-color: var(--success-color); /* Green for download */
+            color: white;
+            border-radius: 25px; /* Use half of height for rounded ends */
+            height: 50px;
+            padding: 0 15px; /* Added padding for text */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1rem;
+            font-weight: 600;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            z-index: 1000; /* High z-index */
+            text-decoration: none; 
+            transition: background-color 0.3s;
+        }
+        .download-fab:hover {
+            background-color: #1e7e34; /* Darker green on hover */
+        }
+        /* Style for the icon inside the text button */
+        .download-fab i {
+            margin-right: 5px;
+        }
+        /* --- END: CUSTOM STYLES --- */
+
+    </style>
+</head>
+<body>
+
+    <!-- CORRECTED HEADER STRUCTURE: Matches Image (White Bar + White Search Bar) -->
+    <header class="header">
+        <!-- Top White Bar (B Shopping Title) -->
+        <div class="top-nav-bar">
+            <!-- BACKGROUND IS WHITE AS REQUESTED -->
+            <h1 style="font-size: 1.5rem; font-weight: 500;">blue cart Shopping</h1>
+            <span id="login-status-indicator"></span> 
+            <div style="margin-left: auto; font-size: 1.5rem; display: flex; align-items: center;">&#x22EE;</div>
+        </div>
+        
+        <!-- Search Bar Container -->
+        <div class="search-container">
+            <!-- INPUT ID ADDED FOR SEARCH FUNCTIONALITY -->
+            <div class="s-icon-wrapper">B</div>
+            <input type="text" id="main-search-input" placeholder="Search for jeans" onfocus="location.hash='#search'" onkeydown="if(event.key === 'Enter') performSearch(this.value, true)">
+            <i class="fas fa-search search-icon" onclick="performSearch()"></i>
+        </div>
+    </header>
+
+    <main>
+        <section id="home" class="page active">
+            <!-- Main Banner Container (Now horizontally scrollable & Auto-scrolling) -->
+            <div class="main-banner-container">
+                <!-- Banner 1 (Uses new Blue color) -->
+                <div class="main-banner">
+                    <div class="banner-text">
+                        <h2>Cleaning Combos</h2> 
+                        <h1>From ₹699</h1> 
+                        <a href="#" class="shop-btn">Shop Now <i class="fas fa-arrow-right" style="margin-left: 5px;"></i></a>
+                    </div>
+                    <div class="banner-products">
+                         <!-- Changed image placeholder colors for better contrast with blue banner -->
+                        <img src="https://via.placeholder.com/100x140/000080/ffffff?text=HARPIC" alt="Harpic" class="harpic"> 
+                        <img src="https://via.placeholder.com/100x140/00BFFF/000000?text=LIZOL" alt="Lizol" class="lizol"> 
+                    </div>
+                </div>
+                <!-- Banner 2 (Added for Scroll Effect - Purple, original was one banner) -->
+                 <div class="main-banner" style="background-color: var(--purple-banner); color: white;">
+                    <div class="banner-text" style="color: white;">
+                        <h2>New Arrivals</h2> 
+                        <h1 style="color: white;">Upto 70% Off</h1> 
+                        <a href="#" class="shop-btn" style="background-color: white; color: var(--purple-banner);">View All <i class="fas fa-arrow-right" style="margin-left: 5px;"></i></a>
+                    </div>
+                    <div class="banner-products">
+                        <img src="https://via.placeholder.com/100x140/9932CC/ffffff?text=SHIRT" alt="Shirt" class="harpic"> 
+                        <img src="https://via.placeholder.com/100x140/FF4500/ffffff?text=JEANS" alt="Jeans" class="lizol"> 
+                    </div>
+                </div>
+                <!-- Banner 3 (Added for Scroll Effect - Green) -->
+                 <div class="main-banner" style="background-color: var(--success-color); color: white;">
+                    <div class="banner-text" style="color: white;">
+                        <h2>Electronic Gadgets</h2> 
+                        <h1 style="color: white;">Flash Sale!</h1> 
+                        <a href="#" class="shop-btn" style="background-color: white; color: var(--success-color);">Explore <i class="fas fa-arrow-right" style="margin-left: 5px;"></i></a>
+                    </div>
+                     <div class="banner-products">
+                        <img src="https://via.placeholder.com/100x140/000000/ffffff?text=WATCH" alt="Watch" class="harpic"> 
+                        <img src="https://via.placeholder.0com/100x140/808080/ffffff?text=HEADPHONES" alt="Headphones" class="lizol"> 
+                    </div>
+                </div>
+            </div>
+
+            <div class="slider-dots">
+                <div class="dot active"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+            </div>
+
+            <!-- Secondary Banner (5% off) -->
+            <div class="secondary-banner">
+                <p>Pay Online & Get <strong>5% off</strong>* + No COD</p>
+            </div>
+
+            <!-- Category Grid (MODIFIED TO LOAD DYNAMICALLY) -->
+            <div class="category-grid-container">
+                <!-- Use a div for the entire grid, we'll populate the rows dynamically -->
+                <div id="dynamic-category-grid">
+                    <!-- Categories will be loaded here by JS -->
+                    <p style="text-align: center; padding: 10px;">Loading categories...</p>
+                </div>
+            </div>
+            
+            <!-- Recently Viewed Stores -> Store Stories -->
+            <h2 class="recently-viewed-header">Store Stories</h2>
+            <div class="recently-viewed-scroll" id="stores-scroll-container">
+                 <p style="padding-left: 15px;">Loading stores...</p>
+            </div>
+
+            <!-- Product Grid will be rendered here by JS, now with 2 columns -->
+            <div id="product-grid" class="product-grid">
+                 <p>Loading products...</p>
+            </div>
+            
+        </section>
+        <section id="search" class="page">
+            <div class="page-content">
+                <!-- Search Input on Search Page - ID REMAINS 'search-input' -->
+                <input type="text" id="search-input" placeholder="Search..." oninput="performSearch()" onkeydown="if(event.key === 'Enter') performSearch(this.value, true)">
+                <!-- Search Results Grid also uses the 2-column layout -->
+                <div id="search-results-grid" class="product-grid">
+                     <p style="text-align: center; padding-top: 20px;">Enter a product name or category to search.</p>
+                </div>
+            </div>
+        </section>
+        <section id="cart" class="page">
+            <div class="page-content">
+                <h1>Shopping Cart</h1>
+                <div id="cart-container"></div>
+                <button class="btn" onclick="fetchCart()">Refresh Cart (Dev)</button>
+            </div>
+        </section>
+        <section id="orders" class="page">
+            <div class="page-content">
+                <h1>My Orders</h1>
+                <div id="orders-container"></div>
+            </div>
+        </section>
+        <section id="profile" class="page">
+            <div class="page-content">
+                <h1>My Profile</h1>
+                <div class="profile-details">
+                    <p><strong>Email:</strong></p>
+                    <p id="user-profile-email"></p>
+                    <p style="margin-top: 10px;"><strong>Phone:</strong></p>
+                    <p id="user-profile-phone"></p>
+                </div>
+                <div id="reseller-section">
+                    <div id="become-reseller-view">
+                        <h2>Become a Reseller</h2>
+                        <p>Join our reseller program and earn by selling products to your customers!</p>
+                        <button id="become-reseller-btn" class="btn" style="margin-top: 10px;">Register as Reseller</button>
+                    </div>
+                    <div id="reseller-info-view" style="display: none;">
+                        <div id="reseller-info">
+                            <h2>Your Reseller Dashboard</h2>
+                            <p>You can now set your own price on products and order for your customers.</p>
+                            <p>Total Earnings: <strong id="total-earnings" style="color:var(--success-color)">₹0.00</strong></p>
+                        </div>
+                    </div>
+                </div>
+                <button id="logout-btn" class="btn btn-danger" style="margin-top: 20px;">Logout</button>
+            </div>
+        </section>
+    </main>
+    
+    <!-- MODIFIED: Floating Download App Button (FAB) -->
+    <!-- NOTE: The 'href' attribute now points to the APK link you provided. -->
+    <a href="https://rashikarashika966-pixel.github.io/bluecart9_shopping.apk/bluecart9_shopping.apk" download="bluecart9_shopping.apk" class="download-fab" title="Download Android App (APK)">
+        <i class="fas fa-download"></i>
+        Download App
+    </a>
+
+    <!-- Bottom Navigation (Fixed) -->
+    <footer class="bottom-nav">
+        <a href="#home" class="nav-item active"><i class="fas fa-home"></i><span>Home</span></a>
+        <a href="#search" class="nav-item"><i class="fas fa-search"></i><span>Search</span></a>
+        <!-- CORRECTION: Replaced Categories with Orders link -->
+        <a href="#orders" class="nav-item"><i class="fas fa-box-open"></i><span>Orders</span></a> 
+        <!-- END CORRECTION -->
+        <a href="#profile" class="nav-item" id="profile-nav-btn"><i class="fas fa-user"></i><span>Account</span></a>
+        <a href="#cart" class="nav-item"><i class="fas fa-shopping-cart"></i><span id="cart-badge" class="badge active">7</span><span>Cart</span></a>
+    </footer>
+
+    <!-- MODALS (Retained) -->
+    <div id="product-detail-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <div id="product-detail-content"></div>
+        </div>
+    </div>
+
+    <div id="auth-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <div id="login-form-container" class="form-container active">
+                <h2>Login</h2>
+                <form id="login-form">
+                    <input type="email" id="login-email" placeholder="Email" required>
+                    <input type="password" id="login-password" placeholder="Password" required>
+                    <button type="submit">Login</button>
+                </form>
+                <a class="toggle-link" id="show-register">No account? Register</a>
+            </div>
+            <div id="register-form-container" class="form-container">
+                <h2>Register</h2>
+                <form id="register-form">
+                    <input type="email" id="register-email" placeholder="Email" required>
+                    <input type="tel" id="register-phone" placeholder="Phone Number" pattern="[0-9]{10}" required>
+                    <input type="password" id="register-password" placeholder="Password (min 6 characters)" required>
+                    <button type="submit">Register</button>
+                </form>
+                <a class="toggle-link" id="show-login">Have an account? Login</a>
+            </div>
+            <div id="auth-error"></div>
+        </div>
+    </div>
+    
+    <div id="shipping-modal" class="modal"> <!-- സാധാരണ യൂസർക്കുള്ള ഷിപ്പിംഗ് മോഡൽ --> </div>
+
+    <div id="reseller-order-modal" class="modal">
+        <div class="modal-content">
+             <span class="close-btn">&times;</span>
+            <h2>Order for Customer</h2>
+            <form id="reseller-order-form">
+                <h4>Customer's Shipping Details</h4>
+                <input type="text" id="customer-shipping-name" placeholder="Customer's Full Name" required>
+                <textarea id="customer-shipping-address" placeholder="House Name, Street, Landmark" rows="3" required></textarea>
+                <input type="tel" id="customer-shipping-phone" placeholder="Customer's Phone Number" pattern="[0-9]{10}" required>
+                <input type="text" id="customer-shipping-pincode" placeholder="Pincode" pattern="[0-9]{6}" required>
+                <input type="text" id="customer-shipping-state" placeholder="State" required>
+                <hr style="margin: 20px 0;">
+                
+                <h4>Price Details</h4>
+                <div class="reseller-price-details">
+                    <p><span>Your Selling Price:</span> <strong id="ro-customer-price">₹0.00</strong></p>
+                    <p><span>Product Price:</span> <strong id="ro-actual-price">₹0.00</strong></p>
+                    <p class="margin"><span>Your Margin:</span> <strong id="ro-margin-price">₹0.00</strong></p>
+                </div>
+
+                <h4>Payment Method</h4>
+                <div id="payment-method-selector">
+                    <label style="display: flex; align-items: center;"><input type="radio" name="payment-method" value="UPI" checked style="width: auto; margin-right: 8px;"> Online Payment</label>
+                    <label style="display: flex; align-items: center;"><input type="radio" name="payment-method" value="COD" style="width: auto; margin-right: 8px;"> Cash on Delivery (COD)</label>
+                </div>
+                <hr>
+
+                <div id="ro-payment-info" style="padding: 10px; border: 1px dashed #ccc; border-radius: 5px; margin-bottom: 20px; background-color: #f8f9fa;">
+                    <p style="text-align: center;"><strong>You have to pay the product price now.</strong></p>
+                    <button type="button" id="reseller-upi-payment-btn" class="btn" style="display: block; text-align: center; margin-top: 10px; width:100%; background-color: #2c3e50;"><i class="fas fa-qrcode"></i> Pay Now: ₹<span id="reseller-payment-amount">0.00</span></button>
+                    <p style="font-size: 0.8rem; text-align: center; margin-top: 15px;">പണമടച്ചതിന് ശേഷം, ഓർഡർ ഉറപ്പിക്കുന്നതിനായി താഴെയുള്ള ബട്ടൺ അമർത്തുക.</p>
+                </div>
+
+                <button type="submit" id="place-reseller-order-btn" style="width: 100%; background-color: var(--success-color);"><i class="fas fa-check-circle"></i> Place Customer's Order</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- NEW: Store Story Modal -->
+    <div id="store-story-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn story-close-btn">&times;</span>
+            <div id="story-content-container" class="story-content">
+                <!-- Dynamic story content will be loaded here -->
+            </div>
+        </div>
+    </div>
+    <!-- END NEW: Store Story Modal -->
+
+    <!-- Firebase SDK (for Auth) & Supabase Client (for DB) -->
+    <script type="module">
+        // Firebase Auth Imports (Kept for Login/Register)
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
+        
+        // Supabase Client Import (For Database Operations)
+        import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.44.4/+esm';
+
+        // --- FIREBASE CONFIG (For Auth ONLY) ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyA7ujx9787O6yv7TYk4t3SLQlXblL-peTQ",
+            authDomain: "kerala-muslim-matrimony-bc096.firebaseapp.com",
+            databaseURL: "https://kerala-muslim-matrimony-bc096-default-rtdb.firebaseio.com",
+            projectId: "kerala-muslim-matrimony-bc096",
+            storageBucket: "kerala-muslim-matrimony-bc096.firebasestorage.app",
+            messagingSenderId: "107108283825",
+            appId: "1:107108283825:web:6584fd03bdf18266daf990"
+        };
+        const fbApp = initializeApp(firebaseConfig);
+        const auth = getAuth(fbApp);
+        
+        // --- SUPABASE CONFIGURATION (For DB ONLY) ---
+        const SUPABASE_URL = 'https://ctiidqordganafncacjo.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN0aWlkcW9yZGdhbmFmbmNhY2pvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjIwNjQzMjksImV4cCI6MjA3NzY0MDMyOX0.EV-qdj6lfOKSfrYDv-_HIT7szPx16iWaQc91yrtx-J0';
+        const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        // --- END SUPABASE CONFIGURATION ---
+
+        const ADMIN_WHATSAPP_NUMBER = "9526605590"; 
+
+        let allProducts = [];
+        let allStores = []; // NEW: Store all fetched stores
+        let currentUser = null;
+        let isCurrentUserAReseller = false; 
+        
+        const pages = document.querySelectorAll('.page');
+        const navItems = document.querySelectorAll('.nav-item');
+        const modals = document.querySelectorAll('.modal');
+        
+        const openModal = (modal) => modal.classList.add('active');
+        const closeModal = (modal) => modal.classList.remove('active');
+        modals.forEach(modal => modal.addEventListener('click', e => { 
+            // Check if click is on the modal background or a close button
+            if (e.target === modal || e.target.classList.contains('close-btn')) {
+                 closeModal(modal); 
+            }
+        }));
+
+        const navigateTo = (hash) => {
+            const cleanHash = hash.split('?')[0] || '#home';
+            const targetPage = document.querySelector(cleanHash);
+            pages.forEach(p => p.classList.remove('active'));
+            (targetPage || document.querySelector('#home')).classList.add('active');
+            navItems.forEach(item => item.classList.toggle('active', item.getAttribute('href') === cleanHash));
+            
+            if (currentUser) {
+                if (cleanHash === '#orders') fetchOrders();
+                if (cleanHash === '#cart') fetchCart();
+            }
+        };
+
+        window.addEventListener('hashchange', () => navigateTo(location.hash));
+        
+        navItems.forEach(item => { if (item.getAttribute('href')) { item.addEventListener('click', (e) => { e.preventDefault(); location.hash = item.getAttribute('href'); }); } });
+        document.getElementById('profile-nav-btn').addEventListener('click', (e) => { e.preventDefault(); if (!currentUser) { openModal(document.getElementById('auth-modal')); } else { location.hash = '#profile'; } });
+        document.getElementById('logout-btn')?.addEventListener('click', () => signOut(auth));
+        
+        // --- AUTH FORMS (Uses Firebase Auth) ---
+        const authModal = document.getElementById('auth-modal');
+        const loginFormContainer = document.getElementById('login-form-container');
+        const registerFormContainer = document.getElementById('register-form-container');
+        const authError = document.getElementById('auth-error');
+        document.getElementById('show-register').addEventListener('click', () => { loginFormContainer.classList.remove('active'); registerFormContainer.classList.add('active'); authError.textContent = ''; });
+        document.getElementById('show-login').addEventListener('click', () => { registerFormContainer.classList.remove('active'); loginFormContainer.classList.add('active'); authError.textContent = ''; });
+        document.getElementById('login-form').addEventListener('submit', async (e) => { e.preventDefault(); try { await signInWithEmailAndPassword(auth, document.getElementById('login-email').value, document.getElementById('login-password').value); closeModal(authModal); } catch (error) { authError.textContent = error.message; } });
+        
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('register-email').value;
+            const phone = document.getElementById('register-phone').value;
+            const password = document.getElementById('register-password').value;
+            
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+                
+                // Supabase: Insert user data into 'users' table
+                const { error: insertError } = await supabase.from('users').insert([{
+                    user_id: user.uid,
+                    email: user.email,
+                    phone: phone,
+                    created_at: new Date().toISOString()
+                }]);
+
+                if (insertError) throw new Error(insertError.message);
+                
+                closeModal(authModal);
+            } catch (error) {
+                authError.textContent = error.message;
+            }
+        });
+        
+        // --- AUTH STATE CHANGE (Check user and load Supabase data) ---
+        onAuthStateChanged(auth, async (user) => {
+            currentUser = user;
+            const profileEmailEl = document.getElementById('user-profile-email');
+            const profilePhoneEl = document.getElementById('user-profile-phone');
+
+            if (user) {
+                document.getElementById('login-status-indicator').classList.add('active');
+                
+                // Supabase: Fetch user profile data
+                const { data: userData, error: userError } = await supabase
+                    .from('users')
+                    .select('email, phone')
+                    .eq('user_id', user.uid)
+                    .single();
+
+                if (userError && userError.code !== 'PGRST116') { 
+                     console.error('Supabase User Fetch Error:', userError);
+                } else if (userData) {
+                    if (profileEmailEl) profileEmailEl.textContent = userData.email;
+                    if (profilePhoneEl) profilePhoneEl.textContent = userData.phone;
+                } else {
+                    if (profileEmailEl) profileEmailEl.textContent = user.email;
+                    if (profilePhoneEl) profilePhoneEl.textContent = "Not provided (or DB row missing)";
+                }
+
+                checkIfUserIsReseller();
+                fetchOrders(); 
+                fetchCart(); 
+            } else {
+                document.getElementById('login-status-indicator').classList.remove('active');
+                isCurrentUserAReseller = false;
+                if (profileEmailEl) profileEmailEl.textContent = '';
+                if (profilePhoneEl) profilePhoneEl.textContent = ''; 
+                document.getElementById('orders-container').innerHTML = '<p>Login to view orders.</p>';
+                document.getElementById('become-reseller-view').style.display = 'block';
+                document.getElementById('reseller-info-view').style.display = 'none';
+                if (location.hash === '#profile') location.hash = '#home';
+            }
+        });
+
+        // --- RESELLER LOGIC (Uses Supabase) ---
+        const checkIfUserIsReseller = async () => { 
+            if (!currentUser) return; 
+            const { data, error } = await supabase
+                .from('resellers')
+                .select('user_id')
+                .eq('user_id', currentUser.uid)
+                .single();
+
+            if (error && error.code !== 'PGRST116') {
+                 console.error('Supabase Reseller Check Error:', error);
+            } else if (data) {
+                isCurrentUserAReseller = true; 
+                document.getElementById('become-reseller-view').style.display = 'none'; 
+                document.getElementById('reseller-info-view').style.display = 'block'; 
+            } else {
+                isCurrentUserAReseller = false; 
+                document.getElementById('become-reseller-view').style.display = 'block'; 
+                document.getElementById('reseller-info-view').style.display = 'none'; 
+            }
+        };
+
+        document.getElementById('become-reseller-btn').addEventListener('click', async () => { 
+            if (!currentUser) return; 
+            
+            const { error } = await supabase.from('resellers').insert([{
+                user_id: currentUser.uid, 
+                email: currentUser.email, 
+                created_at: new Date().toISOString()
+            }]);
+
+            if (error) {
+                alert("Something went wrong. Please try again: " + error.message); 
+            } else {
+                alert(`Congratulations! You are now a reseller.`); 
+                checkIfUserIsReseller();
+            }
+        });
+        
+        const getProductImage = (product) => product.imageUrl || 'https://via.placeholder.com/150';
+        
+        // --- CATEGORY LISTING (Uses Supabase - ADDED CATEGORY CLICK HANDLER) ---
+        const fetchCategoriesForHome = async () => {
+             const container = document.getElementById('dynamic-category-grid');
+             container.innerHTML = '<p style="text-align: center; padding: 10px;">Loading categories...</p>';
+             
+             // Fetch all categories, ordered by creation date
+             const { data: categories, error } = await supabase
+                .from('categories')
+                .select('*')
+                .order('created_at', { ascending: false });
+
+             if (error) {
+                console.error('Supabase Category Fetch Error:', error);
+                container.innerHTML = `<p style="text-align: center; color: var(--danger-color);">Failed to load categories: ${error.message}</p>`;
+                return;
+             }
+             
+             if (!categories || categories.length === 0) {
+                container.innerHTML = `<p style="text-align: center;">No categories found.</p>`;
+                return;
+             }
+
+             // Store categories globally for easy filtering/mapping
+             window.allCategories = categories;
+
+             // Split categories into two rows for the layout
+             const row1 = categories.slice(0, 6); // First 6 categories
+             const row2 = categories.slice(6, 12); // Next 6 categories (if any)
+             
+             const renderCategoryRow = (row) => {
+                 if (row.length === 0) return '';
+                 return `<div class="category-row">${row.map((c, index) => {
+                     // The first category from the admin is marked as LIVE for demonstration
+                     const isLive = index === 0; 
+                     return `
+                        <div class="category-item" data-category-name="${c.name}">
+                            <div class="category-box">
+                                <img src="${c.image_url}" alt="${c.name}">
+                                ${isLive ? '<span class="live-pill">LIVE!</span>' : ''}
+                            </div>
+                            <p>${c.name}</p>
+                        </div>
+                     `;
+                 }).join('')}</div>`;
+             };
+
+             container.innerHTML = `
+                ${renderCategoryRow(row1)}
+                ${renderCategoryRow(row2)}
+             `;
+             
+             // ADDED: Event listener for Category Click to filter products
+             document.querySelectorAll('.category-item').forEach(item => {
+                 item.addEventListener('click', () => {
+                     const categoryName = item.dataset.categoryName;
+                     
+                     // Set the search input on the search page
+                     const searchPageInput = document.getElementById('search-input');
+                     if (searchPageInput) searchPageInput.value = categoryName;
+
+                     // Perform the filter and navigate to the search page
+                     performSearch(categoryName, true); // true forces navigation and filter
+                 });
+             });
+        };
+
+
+        // --- PRODUCT LISTING (MODIFIED: Removed size and color display from the card) ---
+        const renderProducts = (products, containerId) => {
+            const grid = document.getElementById(containerId);
+            if (grid) {
+                if (products.length === 0) {
+                    grid.innerHTML = '<p style="text-align: center; padding-top: 20px;">No products found for this query/filter.</p>';
+                    return;
+                }
+                
+                grid.innerHTML = products.map(p => {
+                    const categoryName = p.category_name || p.category || 'N/A';
+                    const priceDisplay = (parseFloat(p.price) || 0).toFixed(2);
+                    
+                    return `
+                        <div class="product-card" data-product-id="${p.id}">
+                            <img src="${getProductImage(p)}" alt="${p.name}">
+                            <div class="product-info">
+                                <h3>${p.name}</h3>
+                                <p class="price">₹${priceDisplay}</p>
+                                <div class="rating-pill">
+                                    <span class="star">⭐</span> ${p.rating || '4.1'}
+                                </div>
+                                <div class="sold-info">
+                                    🛒 <span>${(p.soldCount || 0).toLocaleString('en-IN')} പേർ വാങ്ങി</span>
+                                </div>
+                                <p style="font-size: 0.7rem; color: #666;">Category: ${categoryName}</p>
+                                <div class="free-delivery">🚚 Free Delivery</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        };
+
+        const fetchOrders = async () => { 
+            if (!currentUser) return; 
+            const container = document.getElementById('orders-container');
+            container.innerHTML = '<p>Loading orders...</p>';
+            
+            const { data: orders, error } = await supabase
+                .from('orders')
+                .select('*')
+                .eq('user_id', currentUser.uid)
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                console.error('Supabase Order Fetch Error:', error);
+                container.innerHTML = '<p>Failed to load orders.</p>';
+                return;
+            }
+
+            let totalEarnings = 0; 
+            if (orders && orders.length) { 
+                container.innerHTML = orders.map(o => { 
+                    if (o.is_reseller_order && o.status === 'Delivered') { 
+                        totalEarnings += o.reseller_margin; 
+                    } 
+                    const customerPrice = o.customer_price ? o.customer_price.toFixed(2) : o.total_amount.toFixed(2); 
+                    const orderIdDisplay = o.order_id ? o.order_id.slice(-8) : 'N/A';
+                    return `<div class="order-card">
+                        <div class="order-header">
+                            <span>Order ID: ${orderIdDisplay}</span>
+                            <span>${new Date(o.created_at).toLocaleDateString()}</span>
+                        </div>
+                        <p>Customer Price: ₹${customerPrice}</p>
+                        ${o.is_reseller_order ? `<p style="color:var(--success-color)">Your Earning: ₹${o.reseller_margin.toFixed(2)}</p>` : ''}
+                        <p>Payment: <strong>${o.payment_method}</strong></p>
+                        <p>Status: <span>${o.status}</span></p> <!-- Status here shows "Shipped", "Delivered", etc. -->
+                    </div>`; 
+                }).join(''); 
+                document.getElementById('total-earnings').textContent = `₹${totalEarnings.toFixed(2)}`; 
+            } else { 
+                document.getElementById('orders-container').innerHTML = '<p>You have no orders yet.</p>'; 
+                document.getElementById('total-earnings').textContent = '₹0.00'; 
+            } 
+        };
+        
+        // --- FETCH STORES (MODIFIED: Stores array is stored, click opens modal) ---
+        const fetchStores = async () => {
+             const container = document.getElementById('stores-scroll-container');
+             container.innerHTML = '<p style="padding-left: 15px;">Loading stores...</p>';
+             
+             // Ensure 'linked_product_id' and 'linked_product_name' are fetched
+             const { data: stores, error } = await supabase.from('stores').select('id, name, image_url, linked_product_id, linked_product_name');
+             
+             if (error) {
+                container.innerHTML = `<p style="padding-left: 15px;">Failed to load stores: ${error.message}</p>`;
+                return;
+             }
+             
+             allStores = stores || []; // Store globally
+             
+             if (allStores.length === 0) {
+                container.innerHTML = `<p style="padding-left: 15px;">No stores added by admin.</p>`;
+                return;
+             }
+
+             // ADDED: onclick calls openStoreStoryModal
+             container.innerHTML = allStores.map(s => `
+                <div class="store-card" onclick="openStoreStoryModal('${s.id}')">
+                    <img src="${s.image_url}" alt="${s.name}">
+                    <p>${s.name}</p>
+                </div>
+             `).join('');
+        };
+        
+        // --- NEW: Open Store Story Modal Function (FIXED FOR NULL CHECK) ---
+        window.openStoreStoryModal = (storeId) => {
+            // Find the store using ID (ensure type matching is handled)
+            const store = allStores.find(s => String(s.id) === String(storeId));
+            const storyModal = document.getElementById('store-story-modal');
+            const storyContentContainer = document.getElementById('story-content-container');
+            
+            if (!store || !storyModal || !storyContentContainer) {
+                console.error("Store story data missing or modal elements not found for ID:", storeId);
+                alert("Story content is unavailable."); // Added a user-friendly alert
+                return;
+            }
+
+            // Decide the 'Shop Now' action
+            const hasLinkedProduct = store.linked_product_id && store.linked_product_id !== 'null' && store.linked_product_id.trim() !== '';
+            
+            // Action: openProductDetailModal will automatically find the product from allProducts list
+            const shopNowAction = hasLinkedProduct
+                ? `openProductDetailModal('${store.linked_product_id}'); closeModal(document.getElementById('store-story-modal'));` 
+                : `alert('No product is currently linked to this story.');`; 
+                
+            const shopNowText = hasLinkedProduct 
+                ? `Shop Now (${store.linked_product_name || 'View Product'})` 
+                : 'Browse Store';
+
+            // Set Modal Content 
+            storyContentContainer.style.backgroundImage = `url('${store.image_url}')`;
+            storyContentContainer.style.backgroundColor = '#000'; 
+            
+            // Ensure the inner HTML structure is complete
+            storyContentContainer.innerHTML = `
+                <span class="close-btn story-close-btn">&times;</span>
+                <div style="width: 100%; display: flex; align-items: center; gap: 10px; background-color: rgba(0,0,0,0.5); padding: 10px; border-radius: 5px; margin-top: 10px;">
+                    <img src="${store.image_url}" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid white;">
+                    <h4 style="font-weight: 600; font-size: 1rem; color: white;">${store.name}</h4>
+                </div>
+                <div style="margin-top: auto; width: 100%;">
+                    <button class="btn" style="width: 100%; background-color: var(--success-color);" 
+                        onclick="${shopNowAction}"> 
+                        ${shopNowText}
+                    </button>
+                </div>
+            `;
+            
+            // Open Modal
+            openModal(storyModal);
+        };
+        window.openStoreStoryModal = openStoreStoryModal; // Make accessible globally
+
+
+        // --- FETCH BANNERS (New function to load dynamic banners) ---
+        const fetchBanners = async () => {
+            const { data: banners, error } = await supabase
+                .from('banners')
+                .select('*')
+                .eq('type', 'main')
+                .order('created_at', { ascending: false })
+                .limit(1); 
+
+            if (error || !banners || banners.length === 0) {
+                console.log("No main banner found, using default look.");
+                return; 
+            }
+
+            const banner = banners[0];
+            const mainBanner = document.querySelector('.main-banner');
+            const bannerTextH2 = mainBanner.querySelector('.banner-text h2');
+            const bannerTextH1 = mainBanner.querySelector('.banner-text h1');
+            const harpicImg = mainBanner.querySelector('.harpic');
+            const lizolImg = mainBanner.querySelector('.lizol');
+            const shopBtn = mainBanner.querySelector('.shop-btn');
+            
+            mainBanner.style.backgroundColor = banner.bg_color || '#3498db'; /* Use new blue default */
+            bannerTextH2.textContent = banner.title || 'Cleaning Combos';
+            
+            if (harpicImg && banner.image_url_1) harpicImg.src = banner.image_url_1;
+            if (lizolImg && banner.image_url_2) lizolImg.src = banner.image_url_2;
+            if (shopBtn && banner.link_url) shopBtn.href = banner.link_url;
+        };
+
+
+        // --- INIT APP (MODIFIED: Use 'size' and 'color' properties with safe Array conversion) ---
+        const initApp = async () => { 
+            console.log("Initializing App...");
+            try { 
+                const { data: products, error } = await supabase.from('products').select('*');
+                
+                if (error) throw new Error("Product Fetch Error: " + error.message);
+                
+                // Helper function to safely parse size/color data into an Array
+                const parseArray = (data) => {
+                    if (Array.isArray(data)) return data;
+                    if (typeof data === 'string' && data.length > 0) {
+                        return data.split(',').map(s => s.trim()).filter(s => s.length > 0);
+                    }
+                    return [];
+                };
+
+                // MODIFICATION: Use 'size' and 'color' properties (Safely convert to Array)
+                allProducts = products.map(p => {
+                    const rawSize = p.size || p.sizes;
+                    const rawColor = p.color || p.colors;
+
+                    return {
+                        id: String(p.id), 
+                        name: p.name,
+                        price: p.selling_price, 
+                        mrpPrice: p.mrp_price,
+                        imageUrl: p.image_url, 
+                        rating: p.rating,
+                        soldCount: p.sold_count,
+                        category: p.category_name, 
+                        category_name: p.category_name, 
+                        size: parseArray(rawSize),   
+                        color: parseArray(rawColor),
+                        description: p.description
+                    };
+                });
+                // END MODIFICATION
+
+                
+                console.log(`Fetched ${allProducts.length} products.`);
+                renderProducts(allProducts, 'product-grid');
+                fetchStores(); 
+                fetchBanners(); 
+                fetchCategoriesForHome(); 
+                
+            } catch (error) { 
+                console.error("Initialization error:", error); 
+                document.getElementById('product-grid').innerHTML = `<p>Failed to load products: ${error.message}. Check Supabase connection and tables (products, categories, stores, banners).</p>`;
+            } 
+        };
+
+        // --- NEW: Product Filter Function (Used for Search and Category Click) ---
+        const filterProducts = (queryOrCategory) => {
+            const normalizedQuery = (queryOrCategory || '').toLowerCase().trim();
+            
+            if (!normalizedQuery) {
+                // If query is empty, clear the search results list
+                document.getElementById('search-results-grid').innerHTML = '<p style="text-align: center; padding-top: 20px;">Enter a product name or category to search.</p>';
+                return;
+            }
+
+            // Filter products based on name OR category match
+            const filtered = allProducts.filter(p => {
+                const nameMatch = p.name.toLowerCase().includes(normalizedQuery);
+                const categoryMatch = (p.category_name || p.category || '').toLowerCase().includes(normalizedQuery);
+                return nameMatch || categoryMatch;
+            });
+
+            renderProducts(filtered, 'search-results-grid');
+        };
+        window.filterProducts = filterProducts; // Make globally accessible
+
+        // --- NEW: Search Bar Functionality (MODIFIED FOR CATEGORY CLICK) ---
+        const performSearch = (queryFromClick = null, isEnter = false) => {
+            const mainInput = document.getElementById('main-search-input');
+            const searchPageInput = document.getElementById('search-input');
+
+            // 1. Determine the search query
+            let query = queryFromClick || mainInput.value || searchPageInput.value;
+            query = query.trim();
+
+            if (queryFromClick) {
+                 // Query came from a category click, force navigation and filtering
+                 mainInput.value = query;
+                 if(searchPageInput) searchPageInput.value = query;
+                 location.hash = '#search';
+                 filterProducts(query);
+            } else if (location.hash === '#search') {
+                 // On search page, filter dynamically
+                 filterProducts(query);
+            } else if (isEnter && query) {
+                 // On home page, Enter was pressed
+                 mainInput.value = query;
+                 if(searchPageInput) searchPageInput.value = query;
+                 location.hash = '#search';
+                 filterProducts(query);
+            } else if (query && !isEnter) {
+                // Clicking the search icon/text focus on home page: navigate only
+                location.hash = '#search';
+            }
+        };
+        window.performSearch = performSearch; // Make globally accessible
+
+        // --- FIX: AUTOSCROLL JS (Defined inside module to fix 'is not defined' error) ---
+        const startAutoScroll = () => {
+            const container = document.querySelector('.main-banner-container');
+            const banners = container.querySelectorAll('.main-banner');
+            const dots = document.querySelectorAll('.slider-dots .dot');
+            
+            if (banners.length < 2 || dots.length === 0) {
+                 return; 
+            }
+
+            let currentIndex = 0;
+            const scrollInterval = 4000; 
+            const totalDots = dots.length;
+
+            setInterval(() => {
+                currentIndex = (currentIndex + 1) % banners.length;
+                const scrollAmount = (banners[0].offsetWidth + 10) * currentIndex;
+                
+                container.scrollTo({
+                    left: scrollAmount,
+                    behavior: 'smooth'
+                });
+
+                dots.forEach((dot, index) => {
+                    dot.classList.toggle('active', index === currentIndex % totalDots);
+                });
+                
+            }, scrollInterval);
+        };
+
+        // --- CART LOGIC (Uses Supabase) ---
+        const fetchCart = async () => {
+            if (!currentUser) { updateCartUI([]); return; }
+            
+            const { data: cartItems, error } = await supabase
+                .from('carts')
+                .select('product_id, quantity, size, color, products(name, selling_price, image_url)')
+                .eq('user_id', currentUser.uid);
+
+            if (error) {
+                console.error('Supabase Cart Fetch Error:', error);
+                updateCartUI([]);
+                return;
+            }
+            
+            updateCartUI(cartItems);
+        };
+        
+        window.fetchCart = fetchCart; 
+
+        
+        const updateCartUI = (cartItems) => { 
+            const cartContainer = document.getElementById('cart-container');
+            const cartBadge = document.getElementById('cart-badge');
+            
+            const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+            
+            cartBadge.textContent = totalItems;
+            cartBadge.classList.toggle('active', totalItems > 0);
+            
+            if (!cartItems || cartItems.length === 0) {
+                 cartContainer.innerHTML = '<p>Your cart is empty.</p>';
+                 return;
+            }
+            
+            let totalAmount = 0;
+            const cartHtml = cartItems.map(item => {
+                const product = item.products;
+                const productName = product ? product.name : 'Unknown Product';
+                const productPrice = product ? product.selling_price : 0;
+                const price = productPrice * item.quantity;
+                totalAmount += price;
+                
+                const details = `Size: ${item.size || 'N/A'}, Color: ${item.color || 'N/A'}`;
+                return `
+                    <div style="border-bottom: 1px solid #eee; padding: 10px 0;">
+                        <p><strong>${productName}</strong> x ${item.quantity}</p>
+                        <p style="font-size: 0.8rem; margin-left: 10px;">${details} | Total: ₹${price.toFixed(2)}</p>
+                        <button onclick="addToCart('${item.product_id}', -1, '${item.size || ''}', '${item.color || ''}')" style="background-color: #f39c12; margin-top: 5px; padding: 5px 10px; font-size: 0.8rem;">-</button>
+                        <button onclick="addToCart('${item.product_id}', 1, '${item.size || ''}', '${item.color || ''}')" style="background-color: var(--success-color); margin-top: 5px; padding: 5px 10px; font-size: 0.8rem;">+</button>
+                    </div>
+                `;
+            }).join('');
+            
+            cartContainer.innerHTML = cartHtml + `<h3 style="margin-top: 20px;">Cart Total: ₹${totalAmount.toFixed(2)}</h3>`;
+        };
+        
+        window.addToCart = async (productId, delta, size = 'N/A', color = 'N/A') => {
+            if (!currentUser) { openModal(document.getElementById('auth-modal')); return; }
+            
+            const currentItemQuery = supabase.from('carts')
+                .select('*')
+                .eq('user_id', currentUser.uid)
+                .eq('product_id', productId)
+                .eq('size', size) 
+                .eq('color', color); 
+                
+            const { data: currentItem, error: fetchError } = await currentItemQuery.single();
+
+            if (fetchError && fetchError.code !== 'PGRST116') {
+                console.error('Cart Fetch Error:', fetchError);
+                return;
+            }
+
+            const newQuantity = (currentItem ? currentItem.quantity : 0) + delta;
+            
+            if (newQuantity <= 0) {
+                 if (currentItem) {
+                     await supabase.from('carts').delete().eq('id', currentItem.id);
+                 }
+            } else if (currentItem) {
+                 await supabase.from('carts').update({ quantity: newQuantity, updated_at: new Date().toISOString() }).eq('id', currentItem.id);
+            } else if (newQuantity > 0 && delta > 0) {
+                 await supabase.from('carts').insert([{ 
+                    user_id: currentUser.uid, 
+                    product_id: productId, 
+                    quantity: newQuantity, 
+                    size: size, 
+                    color: color, 
+                    created_at: new Date().toISOString()
+                 }]);
+            }
+            fetchCart();
+        };
+
+        // ************** MODIFIED CLICK EVENT LISTENER **************
+        document.body.addEventListener('click', e => {
+            const target = e.target;
+            const productCard = target.closest('.product-card');
+
+            // 1. Handle Product Card Click (Open Modal)
+            if (productCard && productCard.dataset.productId) {
+                 if (!target.closest('button, a, input, select')) {
+                    openProductDetailModal(productCard.dataset.productId);
+                    return; 
+                 }
+            }
+            
+            // 2. Handle Reseller Order Button inside modal
+            if (target.id === 'modal-order-for-customer-btn') {
+                const productId = target.dataset.productId;
+                const customerPrice = parseFloat(document.getElementById('reseller-customer-price').value);
+                const product = allProducts.find(p => p.id === productId);
+                
+                const color = document.getElementById('modal-color-select')?.value || null;
+                const size = document.getElementById('modal-size-select')?.value || null;
+
+                if (!product) { alert("Product data missing."); return; }
+
+                if (!customerPrice || customerPrice <= product.price) { alert(`Please enter a selling price greater than the product price (₹${product.price}).`); return; }
+                
+                // Validation uses product.size and product.color
+                if (Array.isArray(product.size) && product.size.length > 0 && (size === 'N/A' || !size || size === 'Select Size')) { alert("Please select a Size for the customer order."); return; }
+                if (Array.isArray(product.color) && product.color.length > 0 && (color === 'N/A' || !color || color === 'Select Color')) { alert("Please select a Color for the customer order."); return; }
+
+                const orderDetails = { product, customerPrice, color, size };
+                closeModal(document.getElementById('product-detail-modal'));
+                openResellerOrderModal(orderDetails);
+                return;
+            }
+            
+            // 3. Handle Get Photo Button inside modal
+            if (target.closest('#modal-request-photo-btn')) { 
+                handleRequestPhotoViaWhatsApp(target.closest('#modal-request-photo-btn').dataset.productId); 
+                return;
+            }
+            
+            // 4. Handle Add to Cart button inside the modal
+            if (target.id === 'modal-add-to-cart-btn') {
+                const productId = target.dataset.productId;
+                const product = allProducts.find(p => p.id === productId); 
+                
+                if (!product) { alert("Product data missing for cart."); return; }
+
+                const selectedColor = document.getElementById('modal-color-select')?.value || 'N/A';
+                const selectedSize = document.getElementById('modal-size-select')?.value || 'N/A';
+                
+                // ADD VALIDATION FOR SIZE/COLOR (Validation uses product.size and product.color):
+                if (Array.isArray(product.size) && product.size.length > 0 && (selectedSize === 'N/A' || !selectedSize || selectedSize === 'Select Size')) { alert("Please select a Size."); return; }
+                if (Array.isArray(product.color) && product.color.length > 0 && (selectedColor === 'N/A' || !selectedColor || selectedColor === 'Select Color')) { alert("Please select a Color."); return; }
+
+                addToCart(productId, 1, selectedSize, selectedColor);
+                closeModal(document.getElementById('product-detail-modal'));
+                return;
+            }
+        });
+        // ************************************************************
+
+        // MODIFIED: To ensure correct ID comparison and add validation options
+        const openProductDetailModal = (productId) => {
+            const product = allProducts.find(p => String(p.id) === String(productId)); 
+            
+            if (!product) {
+                 console.error('Product not found in allProducts:', productId);
+                 alert('Product details could not be loaded.'); // Added for linked products that might not be in the current allProducts list
+                 return; 
+            }
+            const content = document.getElementById('product-detail-content');
+
+            // START MODIFICATION: Use product.size and product.color
+            // Build Size Select HTML
+            const sizeOptions = (product.size || []).map(s => `<option value="${s}">${s}</option>`).join('');
+            const sizesHtml = (Array.isArray(product.size) && product.size.length > 0) 
+                ? `<label>Size:</label><select id="modal-size-select" style="margin-bottom: 10px;"><option value="Select Size">Select Size</option>${sizeOptions}</select>`
+                : '';
+
+            // Build Color Select HTML
+            const colorOptions = (product.color || []).map(c => `<option value="${c}">${c}</option>`).join('');
+            const colorsHtml = (Array.isArray(product.color) && product.color.length > 0) 
+                ? `<label>Color:</label><select id="modal-color-select" style="margin-bottom: 10px;"><option value="Select Color">Select Color</option>${colorOptions}</select>`
+                : '';
+            // END MODIFICATION
+
+            const optionsHtml = `${sizesHtml}${colorsHtml}`;
+
+            const resellerFields = isCurrentUserAReseller ? `<hr><label for="reseller-customer-price"><strong>Your Selling Price (₹):</strong></label><input type="number" id="reseller-customer-price" placeholder="e.g., ${product.price + 100}" min="${product.price + 1}"><div style="display:flex; gap: 10px; margin-top: 10px;"><button class="btn" style="flex:1; background-color: var(--success-color);" id="modal-order-for-customer-btn" data-product-id="${product.id}">Order for Customer</button><button class="btn btn-whatsapp" style="flex:1;" id="modal-request-photo-btn" data-product-id="${product.id}"><i class="fab fa-whatsapp"></i> Get Photo</button></div>` : '';
+            
+            content.innerHTML = `
+                <div class="product-detail-layout">
+                    <div>
+                        <img src="${getProductImage(product)}" alt="${product.name}">
+                    </div>
+                    <div>
+                        <h3>${product.name}</h3>
+                        <div class="price-container">
+                           <span class="main-price">₹${parseFloat(product.price).toFixed(2)}</span>
+                           ${product.mrpPrice > product.price ? `<span style="text-decoration: line-through; color: #999; margin-left: 10px;">₹${parseFloat(product.mrpPrice).toFixed(2)}</span>` : ''}
+                        </div>
+                        <div>
+                            <div class="rating">⭐ ${product.rating || '4.5'}</div>
+                            <div class="sold-count">🛒 ${(product.soldCount || 0).toLocaleString('en-IN')} പേർ വാങ്ങി</div>
+                        </div>
+                        <p style="margin: 15px 0;">${product.description || 'ഉയർന്ന നിലവാരമുള്ള മെറ്റീരിയലുകൾ.'}</p>
+                        ${optionsHtml}
+                        <button class="btn" style="width:100%; margin-top: 15px;" id="modal-add-to-cart-btn" data-product-id="${product.id}">കാർട്ടിലേക്ക് ചേർക്കുക</button>
+                        ${resellerFields}
+                    </div>
+                </div>`;
+            
+            openModal(document.getElementById('product-detail-modal'));
+        };
+        window.openProductDetailModal = openProductDetailModal; // Make accessible globally
+
+
+        const handleRequestPhotoViaWhatsApp = (productId) => { const product = allProducts.find(p => p.id === productId); if (!product) return; const message = `Hello, I'm a reseller.\n\nPlease send me the photos for the following product:\n\n*Product Name:* ${product.name}\n*Product ID:* ${product.id}`; const encodedMessage = encodeURIComponent(message); const whatsappUrl = `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${encodedMessage}`; window.open(whatsappUrl, '_blank'); };
+        const openResellerOrderModal = (orderDetails) => { const { product, customerPrice } = orderDetails; const actualPrice = parseFloat(product.price); const margin = customerPrice - actualPrice; document.getElementById('ro-customer-price').textContent = `₹${customerPrice.toFixed(2)}`; document.getElementById('ro-actual-price').textContent = `₹${actualPrice.toFixed(2)}`; document.getElementById('ro-margin-price').textContent = `₹${margin.toFixed(2)}`; document.getElementById('reseller-payment-amount').textContent = actualPrice.toFixed(2); const paymentInfoDiv = document.getElementById('ro-payment-info'); const placeOrderBtn = document.getElementById('place-reseller-order-btn'); document.querySelectorAll('#reseller-order-form input[name="payment-method"]').forEach(radio => { radio.onchange = (e) => { if (e.target.value === 'COD') { paymentInfoDiv.style.display = 'none'; placeOrderBtn.innerHTML = `<i class="fas fa-check-circle"></i> Place COD Order`; } else { paymentInfoDiv.style.display = 'block'; placeOrderBtn.innerHTML = `<i class="fas fa-check-circle"></i> I Have Paid, Place Order`; } } }); document.querySelector('#reseller-order-form input[value="UPI"]').checked = true; paymentInfoDiv.style.display = 'block'; placeOrderBtn.innerHTML = `<i class="fas fa-check-circle"></i> I Have Paid, Place Order`; document.getElementById('reseller-upi-payment-btn').onclick = () => { const upiLink = `upi://pay?pa=bmfurniture@ibl&pn=blue%20cart%20shopping&am=${actualPrice.toFixed(2)}&cu=INR`; window.location.href = upiLink; }; document.getElementById('reseller-order-form').onsubmit = async (e) => { e.preventDefault(); await placeResellerOrder(orderDetails); }; openModal(document.getElementById('reseller-order-modal')); };
+        
+        // --- PLACE ORDER LOGIC (Uses Supabase) ---
+        const placeResellerOrder = async (orderDetails) => { 
+            if (!currentUser) return; 
+            const { product, customerPrice, size, color } = orderDetails; 
+            const form = document.getElementById('reseller-order-form'); 
+            if (!form.checkValidity()) { form.reportValidity(); return; } 
+            
+            const selectedPaymentMethod = document.querySelector('#reseller-order-form input[name="payment-method"]:checked').value; 
+            const orderStatus = selectedPaymentMethod === 'UPI' ? 'Payment Verification' : 'Confirmed'; 
+            const actualPrice = parseFloat(product.price); 
+            const margin = customerPrice - actualPrice; 
+            
+            const shippingDetails = { 
+                shippingName: document.getElementById('customer-shipping-name').value, 
+                shippingAddress: document.getElementById('customer-shipping-address').value, 
+                shippingPhone: document.getElementById('customer-shipping-phone').value, 
+                shippingPincode: document.getElementById('customer-shipping-pincode').value, 
+                shippingState: document.getElementById('customer-shipping-state').value, 
+            }; 
+
+            const orderData = { 
+                user_id: currentUser.uid,
+                is_reseller_order: true, 
+                reseller_id: currentUser.uid, 
+                order_id: Math.random().toString(36).substring(2, 10).toUpperCase(),
+                created_at: new Date().toISOString(), 
+                user_email: currentUser.email, 
+                items: JSON.stringify([{ 
+                    product_id: product.id, 
+                    name: product.name, 
+                    quantity: 1, 
+                    price: actualPrice, 
+                    image_url: getProductImage(product), 
+                    size: size || 'N/A', 
+                    color: color || 'N/A' 
+                }]),
+                total_amount: actualPrice, 
+                customer_price: customerPrice, 
+                reseller_margin: margin, 
+                payment_method: selectedPaymentMethod, 
+                status: orderStatus, 
+                shipping_name: shippingDetails.shippingName,
+                shipping_address: shippingDetails.shippingAddress,
+                shipping_phone: shippingDetails.shippingPhone,
+                shipping_pincode: shippingDetails.shippingPincode,
+                shipping_state: shippingDetails.shippingState,
+            }; 
+            
+            try { 
+                const { error } = await supabase.from('orders').insert([orderData]);
+                
+                if (error) throw new Error(error.message);
+                
+                closeModal(document.getElementById('reseller-order-modal')); 
+                form.reset(); 
+                alert("Thank you! Your customer's order has been placed successfully."); 
+                location.hash = '#orders'; 
+            } catch (error) { 
+                console.error("Reseller Order error:", error); 
+                alert("Failed to place the order. Please try again: " + error.message); 
+            } 
+        };
+
+        window.addEventListener('DOMContentLoaded', () => { 
+            navigateTo(location.hash); 
+            initApp(); 
+            startAutoScroll(); // FIX: Call auto-scroll on load
+        });
+    </script>
+</body>
+</html>
